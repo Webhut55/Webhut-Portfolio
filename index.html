@@ -78,9 +78,41 @@
             outline: 2px solid #25802a;
             outline-offset: 3px;
         }
+
+        html { scroll-padding-top: 80px; }
+        .rise { opacity: 0; transform: translateY(18px); animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--d, 0ms); }
+        @keyframes rise { to { opacity: 1; transform: none; } }
+        .floaty { animation: floaty 9s ease-in-out infinite; }
+        @keyframes floaty { 50% { transform: translateY(26px) scale(1.06); } }
+        .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+        .reveal.in { opacity: 1; transform: none; }
+        .big-hour { font-family: 'Sora', sans-serif; font-weight: 800; font-size: clamp(8rem, 21vw, 16rem); line-height: .85; letter-spacing: -.04em;
+            color: transparent; -webkit-text-stroke: 2px rgba(252,252,252,.35);
+            background: linear-gradient(to top, #3aa441 calc(var(--p, 0) * 100%), transparent 0); -webkit-background-clip: text; background-clip: text; }
+        .tl-track, .tl-fill { position: absolute; left: 11px; top: 10px; bottom: 10px; width: 2px; }
+        .tl-track { background: rgba(252,252,252,.15); }
+        .tl-fill { background: #3aa441; transform-origin: top; transform: scaleY(var(--p, 0)); }
+        .stage { position: relative; padding-bottom: 3.5rem; opacity: .4; transition: opacity .5s; }
+        .stage:last-child { padding-bottom: 0; }
+        .stage .dot { position: absolute; left: -43px; top: 7px; width: 14px; height: 14px; border-radius: 9999px; background: #0e1710; border: 2px solid rgba(252,252,252,.35); transition: all .5s; }
+        .stage.on { opacity: 1; }
+        .stage.on .dot { background: #3aa441; border-color: #3aa441; box-shadow: 0 0 0 6px rgba(58,164,65,.25); }
+        .proj-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2,.7,.2,1); }
+        .proj[data-open="true"] .proj-panel { grid-template-rows: 1fr; }
+        .proj-name, .proj-arrow, .proj-arrow svg { transition: transform .4s cubic-bezier(.2,.7,.2,1), color .3s, background-color .3s, border-color .3s; }
+        .proj-arrow svg { transform: rotate(-45deg); }
+        .proj-btn:hover .proj-name, .proj[data-open="true"] .proj-name { transform: translateX(10px); color: #25802a; }
+        .proj-btn:hover .proj-arrow, .proj[data-open="true"] .proj-arrow { background: #25802a; color: #fcfcfc; border-color: #25802a; }
+        .proj[data-open="true"] .proj-arrow svg { transform: rotate(90deg); }
+        @media (prefers-reduced-motion: reduce) {
+            .rise, .reveal { opacity: 1; transform: none; animation: none; transition: none; }
+            .floaty { animation: none; }
+            .proj-panel, .proj-name, .proj-arrow, .proj-arrow svg, .stage, .stage .dot { transition: none; }
+        }
     </style>
 </head>
 <body class="bg-paper text-ink-900 antialiased selection:bg-brand selection:text-paper">
+    <div id="scrollbar" class="fixed top-0 left-0 h-[3px] w-full bg-brand z-[60] origin-left" style="transform:scaleX(0)"></div>
 
     <!-- Inline icon sprite: no external script/CDN needed, so icons always render -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -120,7 +152,9 @@
             <!-- Desktop Menu -->
             <div class="hidden md:flex space-x-10 items-center">
                 <a href="#approach" class="text-sm font-medium text-ink-500 hover:text-brand transition-colors">Approach</a>
+                <a href="#delivery" class="text-sm font-medium text-ink-500 hover:text-brand transition-colors">48-Hour Delivery</a>
                 <a href="#services" class="text-sm font-medium text-ink-500 hover:text-brand transition-colors">Services</a>
+                <a href="#projects" class="text-sm font-medium text-ink-500 hover:text-brand transition-colors">Projects</a>
                 <a href="#contact" class="text-sm font-medium text-ink-500 hover:text-brand transition-colors">Contact</a>
                 <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'm%20interested%20in%20a%20website%20for%20my%20business."
                    class="bg-ink-900 text-paper px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-brand transition-all duration-300">
@@ -138,7 +172,7 @@
 
     <!-- HERO -->
     <section class="pt-40 pb-24 px-6 bg-paper overflow-hidden relative">
-        <div class="absolute top-0 right-0 -mr-32 -mt-32 w-[500px] h-[500px] rounded-full bg-brand-50 blur-3xl opacity-60 pointer-events-none"></div>
+        <div class="absolute top-0 right-0 -mr-32 -mt-32 w-[500px] h-[500px] rounded-full bg-brand-50 floaty blur-3xl opacity-60 pointer-events-none"></div>
         <div class="absolute inset-0 grain opacity-[0.03] pointer-events-none"></div>
 
         <!-- Growth path signature line -->
@@ -147,7 +181,7 @@
         </svg>
 
         <div class="max-w-7xl mx-auto text-center relative z-10">
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-50 text-brand font-medium text-xs tracking-wide uppercase mb-8 border border-brand-100">
+            <div style="--d:0ms" class="rise inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-50 text-brand font-medium text-xs tracking-wide uppercase mb-8 border border-brand-100">
                 <span class="relative flex h-2 w-2">
                   <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand opacity-75"></span>
                   <span class="relative inline-flex rounded-full h-2 w-2 bg-brand"></span>
@@ -155,20 +189,20 @@
                 Available for new projects
             </div>
 
-            <p class="font-display text-sm md:text-base font-semibold tracking-[0.35em] uppercase text-brand mb-5">
+            <p style="--d:120ms" class="rise font-display text-sm md:text-base font-semibold tracking-[0.35em] uppercase text-brand mb-5">
                 Dream <span class="text-ink-300 mx-1">·</span> Draft <span class="text-ink-300 mx-1">·</span> Deploy
             </p>
 
-            <h1 class="text-5xl md:text-7xl font-display font-extrabold tracking-tight text-ink-900 mb-8 leading-[1.1]">
+            <h1 style="--d:240ms" class="rise text-5xl md:text-7xl font-display font-extrabold tracking-tight text-ink-900 mb-8 leading-[1.1]">
                 From idea to impact — <br class="hidden md:block" />
                 we build what you <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-brand-light">envision.</span>
             </h1>
 
-            <p class="text-lg md:text-xl text-ink-500 max-w-2xl mx-auto mb-10 leading-relaxed">
-                We craft powerful websites, intuitive software, and compelling visuals that drive results. Fast, mobile-friendly, and perfectly tailored for your business.
+            <p style="--d:380ms" class="rise text-lg md:text-xl text-ink-500 max-w-2xl mx-auto mb-10 leading-relaxed">
+                We craft powerful websites, intuitive software, and compelling visuals that drive results. Fast, mobile-friendly, and perfectly tailored for your business. Business websites go live in 48 hours.
             </p>
 
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
+            <div style="--d:500ms" class="rise flex flex-col sm:flex-row justify-center gap-4">
                 <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'm%20interested%20in%20a%20website%20for%20my%20business."
                    class="bg-brand text-paper px-8 py-4 rounded-lg font-semibold text-lg hover:bg-brand-dark transition-all shadow-brand flex items-center justify-center group">
                     Start Your Project <svg class="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-right"/></svg>
@@ -187,7 +221,7 @@
             <p class="text-center text-sm font-semibold text-brand-dark uppercase tracking-widest mb-8">Delivering Excellence At Scale</p>
             <div class="flex flex-wrap justify-center gap-12 md:gap-24">
                 <div class="flex items-center text-ink-900 font-bold text-xl">
-                    <svg class="text-brand mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-zap"/></svg> 2-Day Delivery
+                    <svg class="text-brand mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-zap"/></svg> <a href="#delivery" class="hover:text-brand transition-colors">48-Hour Delivery</a>
                 </div>
                 <div class="flex items-center text-ink-900 font-bold text-xl">
                     <svg class="text-brand mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-message-square"/></svg> WhatsApp Leads
@@ -232,6 +266,51 @@
         </div>
     </section>
 
+    <!-- 48-HOUR DELIVERY -->
+    <section id="delivery" class="relative bg-ink-900 text-paper py-24 md:py-32 overflow-hidden">
+        <div class="absolute inset-0 opacity-[0.07] bg-[radial-gradient(#fcfcfc_1px,transparent_1px)] [background-size:22px_22px]"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="max-w-2xl mb-16 reveal">
+                <h2 class="text-4xl md:text-5xl font-display font-extrabold mb-5 leading-tight">Live in 48 hours. That's our policy.</h2>
+                <p class="text-ink-300 text-lg leading-relaxed">Business websites go from kickoff to your own domain in two days. Scroll to run the clock.</p>
+            </div>
+            <div class="grid lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-24">
+                <div class="lg:sticky lg:top-32 self-start">
+                    <div id="bigHour" class="big-hour" aria-hidden="true">00</div>
+                    <p class="font-display text-xl text-ink-300 mt-3">of 48 hours<span class="sr-only">: kickoff to live</span></p>
+                </div>
+                <ol id="timeline" class="relative pl-12">
+                    <span class="tl-track"></span><span class="tl-fill"></span>
+                    <li class="stage" data-h="0"><span class="dot"></span>
+                        <p class="font-display font-semibold text-brand-light mb-1">Hour 0</p>
+                        <h3 class="text-2xl font-display font-bold mb-2">Kickoff</h3>
+                        <p class="text-ink-300 leading-relaxed max-w-md">We collect your brief, goals, and content, and confirm the scope in writing.</p></li>
+                    <li class="stage" data-h="6"><span class="dot"></span>
+                        <p class="font-display font-semibold text-brand-light mb-1">Hour 6</p>
+                        <h3 class="text-2xl font-display font-bold mb-2">Design preview</h3>
+                        <p class="text-ink-300 leading-relaxed max-w-md">The homepage layout reaches you on WhatsApp for approval.</p></li>
+                    <li class="stage" data-h="24"><span class="dot"></span>
+                        <p class="font-display font-semibold text-brand-light mb-1">Hour 24</p>
+                        <h3 class="text-2xl font-display font-bold mb-2">Build</h3>
+                        <p class="text-ink-300 leading-relaxed max-w-md">Pages, mobile layouts, contact forms, and the WhatsApp lead button come together.</p></li>
+                    <li class="stage" data-h="40"><span class="dot"></span>
+                        <p class="font-display font-semibold text-brand-light mb-1">Hour 40</p>
+                        <h3 class="text-2xl font-display font-bold mb-2">Review</h3>
+                        <p class="text-ink-300 leading-relaxed max-w-md">Your feedback is applied, then we check speed, mobile layout, and SEO basics.</p></li>
+                    <li class="stage" data-h="48"><span class="dot"></span>
+                        <p class="font-display font-semibold text-brand-light mb-1">Hour 48</p>
+                        <h3 class="text-2xl font-display font-bold mb-2">Live</h3>
+                        <p class="text-ink-300 leading-relaxed max-w-md">Your site goes live on your domain with SSL.</p></li>
+                </ol>
+            </div>
+            <div class="grid md:grid-cols-3 gap-10 mt-24">
+                <div class="reveal border-t-2 border-paper/15 pt-6" style="transition-delay:0ms"><h3 class="text-xl font-display font-bold mb-3">When the clock starts</h3><p class="text-ink-300 leading-relaxed">At kickoff, once your brief and content are in and the scope is confirmed in writing.</p></div>
+                <div class="reveal border-t-2 border-paper/15 pt-6" style="transition-delay:90ms"><h3 class="text-xl font-display font-bold mb-3">What 48 hours covers</h3><p class="text-ink-300 leading-relaxed">Business websites and landing pages. Larger builds, like e-commerce stores and web apps, get a fixed timeline in writing before work begins.</p></div>
+                <div class="reveal border-t-2 border-paper/15 pt-6" style="transition-delay:180ms"><h3 class="text-xl font-display font-bold mb-3">If we're waiting on you</h3><p class="text-ink-300 leading-relaxed">The clock pauses while we wait for your content or approvals, and restarts as soon as you reply.</p></div>
+            </div>
+        </div>
+    </section>
+
     <!-- SERVICES -->
     <section id="services" class="py-24 bg-brand-50/60">
         <div class="max-w-7xl mx-auto px-6">
@@ -241,7 +320,7 @@
             </div>
 
             <div class="grid md:grid-cols-3 gap-8">
-                <div class="bg-paper p-10 rounded-2xl border border-ink-100 hover:border-brand hover:shadow-soft transition-all duration-300 group">
+                <div class="bg-paper p-10 rounded-2xl border border-ink-100 hover:border-brand hover:shadow-soft hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 bg-brand-100 text-brand rounded-xl flex items-center justify-center mb-8 group-hover:bg-brand group-hover:text-paper transition-colors duration-300">
                         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-layout-template"/></svg>
                     </div>
@@ -253,7 +332,7 @@
                     </ul>
                 </div>
 
-                <div class="bg-paper p-10 rounded-2xl border border-ink-100 hover:border-brand hover:shadow-soft transition-all duration-300 group">
+                <div class="bg-paper p-10 rounded-2xl border border-ink-100 hover:border-brand hover:shadow-soft hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 bg-brand-100 text-brand rounded-xl flex items-center justify-center mb-8 group-hover:bg-brand group-hover:text-paper transition-colors duration-300">
                         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-gauge"/></svg>
                     </div>
@@ -265,7 +344,7 @@
                     </ul>
                 </div>
 
-                <div class="bg-paper p-10 rounded-2xl border border-ink-100 hover:border-brand hover:shadow-soft transition-all duration-300 group">
+                <div class="bg-paper p-10 rounded-2xl border border-ink-100 hover:border-brand hover:shadow-soft hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 bg-brand-100 text-brand rounded-xl flex items-center justify-center mb-8 group-hover:bg-brand group-hover:text-paper transition-colors duration-300">
                         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-search"/></svg>
                     </div>
@@ -275,6 +354,119 @@
                         <li class="flex items-center"><svg class="w-4 h-4 text-brand mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-check"/></svg> Keyword Targeting</li>
                         <li class="flex items-center"><svg class="w-4 h-4 text-brand mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-check"/></svg> Direct Lead Integrations</li>
                     </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="py-24 bg-paper">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="mb-14 md:flex justify-between items-end reveal">
+                <div>
+                    <h2 class="text-4xl font-display font-extrabold text-ink-900 mb-4">Projects we've built</h2>
+                    <p class="text-xl text-ink-500 font-light">Shipped for clients, and in progress in our own lab.</p>
+                </div>
+                <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I%20saw%20your%20projects%20and%20want%20to%20start%20one." class="inline-flex mt-6 md:mt-0 bg-brand text-paper px-6 py-3 rounded-lg font-semibold hover:bg-brand-dark transition-colors shadow-brand">Start your project</a>
+            </div>
+            <div class="border-b border-ink-100">
+                <div class="proj border-t border-ink-100 reveal" data-open="true" style="transition-delay:0ms">
+                    <button class="proj-btn w-full flex items-center gap-4 md:gap-8 py-7 text-left" aria-expanded="true">
+                        <span class="proj-name font-display font-extrabold text-2xl md:text-4xl text-ink-900 flex-1">Wildout</span>
+                        <span class="hidden md:inline text-sm text-ink-500 w-48">E-commerce</span>
+                        <span class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-ink-700 w-36"><span class="w-2 h-2 rounded-full bg-brand"></span>Delivered</span>
+                        <span class="proj-arrow w-11 h-11 shrink-0 rounded-full border border-ink-100 flex items-center justify-center text-ink-900"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-right"/></svg></span>
+                    </button>
+                    <div class="proj-panel"><div class="overflow-hidden">
+                        <div class="pb-8 grid md:grid-cols-[1fr_auto] gap-6 items-end">
+                            <p class="text-ink-500 text-lg leading-relaxed max-w-2xl">An online store for a unisex apparel brand.</p>
+                            <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'd%20like%20something%20similar%20to%20Wildout." class="inline-flex bg-ink-900 text-paper px-6 py-3 rounded-lg font-semibold hover:bg-brand transition-colors duration-300">Discuss a similar project</a>
+                        </div>
+                    </div></div>
+                </div>
+                <div class="proj border-t border-ink-100 reveal" data-open="false" style="transition-delay:70ms">
+                    <button class="proj-btn w-full flex items-center gap-4 md:gap-8 py-7 text-left" aria-expanded="false">
+                        <span class="proj-name font-display font-extrabold text-2xl md:text-4xl text-ink-900 flex-1">Stainycones</span>
+                        <span class="hidden md:inline text-sm text-ink-500 w-48">Web app and brand site</span>
+                        <span class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-ink-700 w-36"><span class="w-2 h-2 rounded-full bg-brand"></span>Delivered</span>
+                        <span class="proj-arrow w-11 h-11 shrink-0 rounded-full border border-ink-100 flex items-center justify-center text-ink-900"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-right"/></svg></span>
+                    </button>
+                    <div class="proj-panel"><div class="overflow-hidden">
+                        <div class="pb-8 grid md:grid-cols-[1fr_auto] gap-6 items-end">
+                            <p class="text-ink-500 text-lg leading-relaxed max-w-2xl">A web app and brand showcase for a henna retail shop.</p>
+                            <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'd%20like%20something%20similar%20to%20Stainycones." class="inline-flex bg-ink-900 text-paper px-6 py-3 rounded-lg font-semibold hover:bg-brand transition-colors duration-300">Discuss a similar project</a>
+                        </div>
+                    </div></div>
+                </div>
+                <div class="proj border-t border-ink-100 reveal" data-open="false" style="transition-delay:140ms">
+                    <button class="proj-btn w-full flex items-center gap-4 md:gap-8 py-7 text-left" aria-expanded="false">
+                        <span class="proj-name font-display font-extrabold text-2xl md:text-4xl text-ink-900 flex-1">Ayhaan Opulent</span>
+                        <span class="hidden md:inline text-sm text-ink-500 w-48">Client website</span>
+                        <span class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-ink-700 w-36"><span class="w-2 h-2 rounded-full bg-brand"></span>Delivered</span>
+                        <span class="proj-arrow w-11 h-11 shrink-0 rounded-full border border-ink-100 flex items-center justify-center text-ink-900"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-right"/></svg></span>
+                    </button>
+                    <div class="proj-panel"><div class="overflow-hidden">
+                        <div class="pb-8 grid md:grid-cols-[1fr_auto] gap-6 items-end">
+                            <p class="text-ink-500 text-lg leading-relaxed max-w-2xl">A client website built end to end by WebHut.</p>
+                            <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'd%20like%20something%20similar%20to%20Ayhaan%20Opulent." class="inline-flex bg-ink-900 text-paper px-6 py-3 rounded-lg font-semibold hover:bg-brand transition-colors duration-300">Discuss a similar project</a>
+                        </div>
+                    </div></div>
+                </div>
+                <div class="proj border-t border-ink-100 reveal" data-open="false" style="transition-delay:210ms">
+                    <button class="proj-btn w-full flex items-center gap-4 md:gap-8 py-7 text-left" aria-expanded="false">
+                        <span class="proj-name font-display font-extrabold text-2xl md:text-4xl text-ink-900 flex-1">Dedrop</span>
+                        <span class="hidden md:inline text-sm text-ink-500 w-48">Database project</span>
+                        <span class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-ink-700 w-36"><span class="w-2 h-2 rounded-full bg-brand"></span>Delivered</span>
+                        <span class="proj-arrow w-11 h-11 shrink-0 rounded-full border border-ink-100 flex items-center justify-center text-ink-900"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-right"/></svg></span>
+                    </button>
+                    <div class="proj-panel"><div class="overflow-hidden">
+                        <div class="pb-8 grid md:grid-cols-[1fr_auto] gap-6 items-end">
+                            <p class="text-ink-500 text-lg leading-relaxed max-w-2xl">A database-focused build from our agency work.</p>
+                            <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'd%20like%20something%20similar%20to%20Dedrop." class="inline-flex bg-ink-900 text-paper px-6 py-3 rounded-lg font-semibold hover:bg-brand transition-colors duration-300">Discuss a similar project</a>
+                        </div>
+                    </div></div>
+                </div>
+                <div class="proj border-t border-ink-100 reveal" data-open="false" style="transition-delay:280ms">
+                    <button class="proj-btn w-full flex items-center gap-4 md:gap-8 py-7 text-left" aria-expanded="false">
+                        <span class="proj-name font-display font-extrabold text-2xl md:text-4xl text-ink-900 flex-1">Bharat Rate Tracker</span>
+                        <span class="hidden md:inline text-sm text-ink-500 w-48">Data tracker</span>
+                        <span class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-ink-700 w-36"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-light opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-brand-light"></span></span>In development</span>
+                        <span class="proj-arrow w-11 h-11 shrink-0 rounded-full border border-ink-100 flex items-center justify-center text-ink-900"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-right"/></svg></span>
+                    </button>
+                    <div class="proj-panel"><div class="overflow-hidden">
+                        <div class="pb-8 grid md:grid-cols-[1fr_auto] gap-6 items-end">
+                            <p class="text-ink-500 text-lg leading-relaxed max-w-2xl">Real-time daily prices of fuel, gold, and other commodities across Indian states, on one fast page.</p>
+                            <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'd%20like%20something%20similar%20to%20Bharat%20Rate%20Tracker." class="inline-flex bg-ink-900 text-paper px-6 py-3 rounded-lg font-semibold hover:bg-brand transition-colors duration-300">Discuss a similar project</a>
+                        </div>
+                    </div></div>
+                </div>
+                <div class="proj border-t border-ink-100 reveal" data-open="false" style="transition-delay:350ms">
+                    <button class="proj-btn w-full flex items-center gap-4 md:gap-8 py-7 text-left" aria-expanded="false">
+                        <span class="proj-name font-display font-extrabold text-2xl md:text-4xl text-ink-900 flex-1">StudyHub Kerala &amp; Shadoe AI</span>
+                        <span class="hidden md:inline text-sm text-ink-500 w-48">Education portal</span>
+                        <span class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-ink-700 w-36"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-light opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-brand-light"></span></span>In development</span>
+                        <span class="proj-arrow w-11 h-11 shrink-0 rounded-full border border-ink-100 flex items-center justify-center text-ink-900"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-right"/></svg></span>
+                    </button>
+                    <div class="proj-panel"><div class="overflow-hidden">
+                        <div class="pb-8 grid md:grid-cols-[1fr_auto] gap-6 items-end">
+                            <p class="text-ink-500 text-lg leading-relaxed max-w-2xl">A study portal for Kerala SCERT students in Standards 7 to 12, with an interactive study assistant.</p>
+                            <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'd%20like%20something%20similar%20to%20StudyHub%20Kerala%20%26%20Shadoe%20AI." class="inline-flex bg-ink-900 text-paper px-6 py-3 rounded-lg font-semibold hover:bg-brand transition-colors duration-300">Discuss a similar project</a>
+                        </div>
+                    </div></div>
+                </div>
+                <div class="proj border-t border-ink-100 reveal" data-open="false" style="transition-delay:420ms">
+                    <button class="proj-btn w-full flex items-center gap-4 md:gap-8 py-7 text-left" aria-expanded="false">
+                        <span class="proj-name font-display font-extrabold text-2xl md:text-4xl text-ink-900 flex-1">WebHut MAN AI</span>
+                        <span class="hidden md:inline text-sm text-ink-500 w-48">AI workspace</span>
+                        <span class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-ink-700 w-36"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-light opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-brand-light"></span></span>In development</span>
+                        <span class="proj-arrow w-11 h-11 shrink-0 rounded-full border border-ink-100 flex items-center justify-center text-ink-900"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-arrow-right"/></svg></span>
+                    </button>
+                    <div class="proj-panel"><div class="overflow-hidden">
+                        <div class="pb-8 grid md:grid-cols-[1fr_auto] gap-6 items-end">
+                            <p class="text-ink-500 text-lg leading-relaxed max-w-2xl">Our in-house AI chat workspace, built as an installable web app (PWA) for the agency.</p>
+                            <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'd%20like%20something%20similar%20to%20WebHut%20MAN%20AI." class="inline-flex bg-ink-900 text-paper px-6 py-3 rounded-lg font-semibold hover:bg-brand transition-colors duration-300">Discuss a similar project</a>
+                        </div>
+                    </div></div>
                 </div>
             </div>
         </div>
@@ -291,7 +483,7 @@
                     High-quality digital services tailored to fit small business needs. Stop losing customers to outdated platforms and start building a high-converting presence today.
                 </p>
                 <div class="space-y-5">
-                    <div class="flex items-center text-lg font-medium"><div class="bg-paper/20 p-1.5 rounded-full mr-4"><svg class="w-5 h-5 text-paper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-clock"/></svg></div> Fast &amp; Reliable Delivery</div>
+                    <div class="flex items-center text-lg font-medium"><div class="bg-paper/20 p-1.5 rounded-full mr-4"><svg class="w-5 h-5 text-paper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-clock"/></svg></div> 48-Hour Delivery Policy</div>
                     <div class="flex items-center text-lg font-medium"><div class="bg-paper/20 p-1.5 rounded-full mr-4"><svg class="w-5 h-5 text-paper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-settings"/></svg></div> Customized Solutions</div>
                     <div class="flex items-center text-lg font-medium"><div class="bg-paper/20 p-1.5 rounded-full mr-4"><svg class="w-5 h-5 text-paper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-shield-check"/></svg></div> Secure &amp; Supported</div>
                 </div>
@@ -339,7 +531,7 @@
             <div class="space-y-6">
                 <div class="border border-ink-100 rounded-xl p-6 hover:border-brand-200 transition-colors">
                     <h4 class="text-lg font-display font-bold text-ink-900 mb-2">How long does it take to complete a project?</h4>
-                    <p class="text-ink-500">Project timelines are incredibly efficient. Most websites are designed, built, and deployed within 2 to 4 days, depending on content readiness.</p>
+                    <p class="text-ink-500">Project timelines are incredibly efficient. Business websites and landing pages are designed, built, and live within 48 hours of kickoff, once your content is ready. Larger builds, such as e-commerce stores and web apps, get a fixed timeline in writing before work begins.</p>
                 </div>
                 <div class="border border-ink-100 rounded-xl p-6 hover:border-brand-200 transition-colors">
                     <h4 class="text-lg font-display font-bold text-ink-900 mb-2">Do you build mobile-friendly designs?</h4>
@@ -410,7 +602,7 @@
             <!-- Contact cards -->
             <div class="grid sm:grid-cols-3 gap-6 mb-20">
                 <a href="https://wa.me/919744468830?text=Hi%20WebHut%2C%20I'm%20interested%20in%20a%20website%20for%20my%20business."
-                   class="bg-paper border border-ink-100 rounded-2xl p-8 flex flex-col items-center text-center hover:border-brand hover:shadow-soft transition-all duration-300 group">
+                   class="bg-paper border border-ink-100 rounded-2xl p-8 flex flex-col items-center text-center hover:border-brand hover:shadow-soft hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 bg-brand-100 text-brand rounded-xl flex items-center justify-center mb-5 group-hover:bg-brand group-hover:text-paper transition-colors duration-300">
                         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-message-circle"/></svg>
                     </div>
@@ -419,7 +611,7 @@
                 </a>
 
                 <a href="https://instagram.com/webhut.co" target="_blank" rel="noopener"
-                   class="bg-paper border border-ink-100 rounded-2xl p-8 flex flex-col items-center text-center hover:border-brand hover:shadow-soft transition-all duration-300 group">
+                   class="bg-paper border border-ink-100 rounded-2xl p-8 flex flex-col items-center text-center hover:border-brand hover:shadow-soft hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 bg-brand-100 text-brand rounded-xl flex items-center justify-center mb-5 group-hover:bg-brand group-hover:text-paper transition-colors duration-300">
                         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-instagram"/></svg>
                     </div>
@@ -428,7 +620,7 @@
                 </a>
 
                 <a href="mailto:webhut.co@gmail.com"
-                   class="bg-paper border border-ink-100 rounded-2xl p-8 flex flex-col items-center text-center hover:border-brand hover:shadow-soft transition-all duration-300 group">
+                   class="bg-paper border border-ink-100 rounded-2xl p-8 flex flex-col items-center text-center hover:border-brand hover:shadow-soft hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 bg-brand-100 text-brand rounded-xl flex items-center justify-center mb-5 group-hover:bg-brand group-hover:text-paper transition-colors duration-300">
                         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-mail"/></svg>
                     </div>
@@ -466,6 +658,42 @@
                 nav.classList.replace('py-3', 'py-4');
             }
         });
+    </script>
+    <script>
+        (() => {
+            const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const sel = ['#approach h2', '#approach .grid > div', '#services .text-center', '#services .grid > div', '.space-y-6 > div', '.lg\\:grid-cols-4 > div', '#contact .grid > a'];
+            sel.forEach(q => document.querySelectorAll(q).forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i % 4) * 90 + 'ms'; }));
+            const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+            document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+            const bar = document.getElementById('scrollbar'), tl = document.getElementById('timeline'), big = document.getElementById('bigHour');
+            const stages = [...document.querySelectorAll('.stage')];
+            let busy = false;
+            function tick() {
+                busy = false;
+                const max = document.documentElement.scrollHeight - innerHeight;
+                bar.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
+                const r = tl.getBoundingClientRect();
+                const p = rm ? 1 : Math.min(1, Math.max(0, (innerHeight * .65 - r.top) / r.height));
+                const hr = Math.round(p * 48);
+                tl.style.setProperty('--p', p);
+                big.style.setProperty('--p', p);
+                big.textContent = String(hr).padStart(2, '0');
+                stages.forEach(s => s.classList.toggle('on', hr >= +s.dataset.h));
+            }
+            const queue = () => { if (!busy) { busy = true; requestAnimationFrame(tick); } };
+            addEventListener('scroll', queue, { passive: true });
+            addEventListener('resize', queue);
+            tick();
+
+            document.querySelectorAll('.proj-btn').forEach(btn => btn.addEventListener('click', () => {
+                const row = btn.closest('.proj'), open = row.dataset.open !== 'true';
+                document.querySelectorAll('.proj').forEach(r => { r.dataset.open = 'false'; r.querySelector('.proj-btn').setAttribute('aria-expanded', 'false'); });
+                row.dataset.open = String(open);
+                btn.setAttribute('aria-expanded', String(open));
+            }));
+        })();
     </script>
 </body>
 </html>
